@@ -1,6 +1,18 @@
-# Instagram Cookie Login - Telegram Bot
+# Instagram Cookie Checker - Telegram Bot
 
-A simple Telegram bot that verifies Instagram session cookies and reports if login is successful.
+Advanced Telegram bot that verifies Instagram session cookies through rotating proxies. Features admin panel, user management, dashboard, and file upload support.
+
+## Features
+
+- **Cookie Upload**: Upload `.txt` or `.zip` files with session cookies
+- **Paste Support**: Paste cookies directly in chat
+- **Proxy Rotation**: All requests go through rotating proxies to protect your IP
+- **Admin Panel**: Full control panel with inline buttons
+- **User Management**: Ban/unban users, view all users
+- **Dashboard**: Live stats for cookies, proxies, and users
+- **Proxy Health Check**: Auto-disable dead proxies, health check all at once
+- **Broadcast**: Send messages to all bot users
+- **Logging**: All checks are logged for audit
 
 ## Setup
 
@@ -10,41 +22,88 @@ A simple Telegram bot that verifies Instagram session cookies and reports if log
 pip install -r requirements.txt
 ```
 
-### 2. Create a Telegram Bot
-
-1. Message [@BotFather](https://t.me/BotFather) on Telegram
-2. Send `/newbot` and follow the instructions
-3. Copy the bot token
-
-### 3. Set environment variable
+### 2. Set environment variables
 
 ```bash
-export BOT_TOKEN="your-telegram-bot-token-here"
+export BOT_TOKEN="your-telegram-bot-token"
+export ADMIN_IDS="123456789,987654321"  # comma-separated admin Telegram IDs
 ```
 
-### 4. Run the bot
+### 3. Run
 
 ```bash
 python bot.py
 ```
 
-## Usage
+## Commands
 
-1. Start the bot with `/start`
-2. Use `/login` to begin the login check
-3. Send your Instagram `sessionid` cookie value
-4. Bot will respond with **SUCCESS** (+ your username) or **FAILED**
+### User Commands
+| Command | Description |
+|---------|-------------|
+| `/start` | Main menu with buttons |
+| `/dashboard` | View stats |
+| `/mycookies` | View your checked cookies |
 
-## How to get your sessionid
+### Admin Commands
+| Command | Description |
+|---------|-------------|
+| `/addproxy url1 url2` | Add proxies |
+| `/ban user_id` | Ban a user |
+| `/unban user_id` | Unban a user |
+| `/broadcast message` | Message all users |
 
-1. Open Instagram in your browser (make sure you're logged in)
-2. Open Developer Tools (F12)
-3. Go to **Application** > **Cookies** > `https://www.instagram.com`
-4. Find the cookie named `sessionid`
-5. Copy its **value**
+## Cookie File Formats
 
-## Notes
+The bot accepts these formats in `.txt` files:
 
-- Your cookie is **NOT stored** anywhere by this bot
-- Sessions expire over time - if login fails, get a fresh cookie
-- This bot uses [instaloader](https://github.com/instaloader/instaloader) under the hood
+```
+# One sessionid per line:
+64324329524%3AfGcVoL...
+
+# Key:value format:
+username:64324329524%3AfGcVoL...
+
+# sessionid= format:
+sessionid=64324329524%3AfGcVoL...
+```
+
+## Proxy Formats
+
+```
+# HTTP
+http://ip:port
+http://user:pass@ip:port
+
+# SOCKS5
+socks5://ip:port
+socks5://user:pass@ip:port
+
+# Plain (defaults to HTTP)
+ip:port
+```
+
+Upload a `.txt` file with caption "proxy" to bulk-add proxies.
+
+## Proxy Rotation
+
+- Round-robin rotation across all active proxies
+- Auto-disable after 5 consecutive failures
+- Health check all proxies from admin panel
+- Each cookie check uses a different proxy
+
+## Architecture
+
+```
+bot.py           - Main bot logic, handlers, inline menus
+proxy_manager.py - Proxy rotation, health checking
+database.py      - SQLite storage for users/cookies/proxies/logs
+config.py        - Configuration and environment variables
+data/bot.db      - SQLite database (auto-created)
+```
+
+## Security
+
+- Your IP is never used for Instagram requests
+- Cookies are stored locally in SQLite (not shared)
+- Proxies rotate automatically per request
+- Dead proxies are auto-disabled
